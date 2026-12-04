@@ -1,10 +1,9 @@
-HTML
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quản lý Công tác & Trực lễ - HaiPN EPS</title>
+  <title>Quản lý Công tác, Báo cáo & Trực lễ - HaiPN EPS</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -14,6 +13,7 @@ HTML
       --card: #ffffff;
       --border: #e5e7eb;
       --text: #1f2937;
+      --muted: #6b7280;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
@@ -58,20 +58,19 @@ HTML
       background: none;
       cursor: pointer;
       font-weight: 600;
-      color: #6b7280;
+      color: var(--muted);
       border-bottom: 3px solid transparent;
       white-space: nowrap;
     }
     .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
-    /* Container & Card */
-    .container { max-width: 1300px; margin: 20px auto; padding: 0 15px; }
+    .container { max-width: 1360px; margin: 18px auto; padding: 0 15px; }
     .card {
       background: var(--card);
       border-radius: 8px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       padding: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .toolbar {
       display: flex;
@@ -79,39 +78,113 @@ HTML
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
     .btn {
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 6px;
-      border: 1px solid var(--border);
+      border: 1px solid #d1d5db;
       background: white;
       cursor: pointer;
       font-weight: 500;
+      font-size: 13px;
     }
     .btn:hover { background: #f9fafb; }
     .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline-primary { color: var(--primary); border-color: #93c5fd; background: #eff6ff; }
     .btn-danger { color: #dc2626; border-color: #fecaca; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
 
-    /* Calendar Grid Table */
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: white;
+      border-radius: 8px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+      cursor: pointer;
+    }
+    .kpi-card.green { border-left-color: #16a34a; }
+    .kpi-card.blue { border-left-color: #2563eb; }
+    .kpi-card.amber { border-left-color: #d97706; }
+    .kpi-card.red { border-left-color: #dc2626; }
+    .kpi-card.slate { border-left-color: #475569; }
+    .kpi-num { font-size: 24px; font-weight: 700; line-height: 1.2; }
+    .kpi-card.green .kpi-num { color: #16a34a; }
+    .kpi-card.blue .kpi-num { color: #2563eb; }
+    .kpi-card.amber .kpi-num { color: #d97706; }
+    .kpi-card.red .kpi-num { color: #dc2626; }
+    .kpi-card.slate .kpi-num { color: #334155; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .filter-bar select, .filter-bar input {
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: white;
+      font-size: 13px;
+    }
+
+    /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 900px; }
-    th, td { border: 1px solid var(--border); padding: 6px 4px; text-align: center; }
-    th { background: #f8fafc; font-weight: 600; font-size: 12px; }
-    td.name-col { text-align: left; padding-left: 10px; font-weight: 500; min-width: 160px; position: sticky; left: 0; background: white; z-index: 1; }
-    th.name-col { position: sticky; left: 0; z-index: 2; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 600; font-size: 12px; color: #374151; }
+    .group-row td {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+    }
+    .task-title { font-weight: 600; color: var(--primary); text-align: left; display: block; margin-bottom: 3px; }
+    .task-desc { color: var(--muted); font-size: 12px; text-align: left; white-space: pre-line; }
+    .multi-line-cell { text-align: left; white-space: pre-line; font-size: 12.5px; line-height: 1.45; }
+
+    .progress-box { width: 84px; margin: 0 auto; }
+    .progress-bar { height: 6px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: #16a34a; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .st-done { background: #dcfce7; color: #166534; }
+    .st-doing { background: #dbeafe; color: #1e40af; }
+    .st-todo { background: #fef3c7; color: #92400e; }
+    .st-overdue { background: #fee2e2; color: #991b1b; }
+    .st-cancel { background: #f3f4f6; color: #4b5563; }
+
+    /* Calendar Grid */
+    td.name-col { text-align: left; padding-left: 10px; font-weight: 500; min-width: 160px; position: sticky; left: 0; background: white; z-index: 1; vertical-align: middle; }
+    th.name-col { position: sticky; left: 0; z-index: 2; vertical-align: middle; }
     .weekend { background: #fef2f2; color: #b91c1c; }
-    .day-cell { cursor: pointer; min-width: 30px; height: 32px; font-weight: 700; font-size: 11px; }
+    .day-cell { cursor: pointer; min-width: 30px; height: 32px; font-weight: 700; font-size: 11px; vertical-align: middle; }
     .day-cell:hover { outline: 2px solid var(--primary); }
-
-    /* Mã màu trạng thái */
-    .code-CT { background: #dc2626; color: white; } /* Công tác */
-    .code-TL { background: #ea580c; color: white; } /* Trực lễ */
-    .code-TR { background: #16a34a; color: white; } /* Trực thường */
-    .code-P  { background: #6b7280; color: white; } /* Nghỉ phép */
-    .code-H  { background: #7c3aed; color: white; } /* Họp / Đào tạo */
-
+    .code-CT { background: #dc2626; color: white; }
+    .code-TL { background: #ea580c; color: white; }
+    .code-TR { background: #16a34a; color: white; }
+    .code-P  { background: #6b7280; color: white; }
+    .code-H  { background: #7c3aed; color: white; }
     .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; }
     .legend span { display: flex; align-items: center; gap: 5px; }
     .legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
@@ -123,25 +196,31 @@ HTML
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: white; width: 95%; max-width: 460px; border-radius: 10px;
-      padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      background: white; width: 95%; max-width: 540px; border-radius: 10px;
+      padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;
     }
     .modal h3 { margin-top: 0; }
-    .form-group { margin-bottom: 12px; }
+    .form-group { margin-bottom: 11px; }
     .form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;
+      width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .hidden { display: none; }
+
+    @media print {
+      header, .tabs, .filter-bar, .no-print { display: none !important; }
+      body { background: white; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>Quản lý Công tác & Trực lễ</h1>
-    <small>Đơn vị: HaiPN - EPS | Lưu trữ đám mây</small>
+    <h1>Quản lý Công tác, Báo cáo & Trực lễ</h1>
+    <small>HaiPN - EPS | Đồng bộ đám mây Firebase</small>
   </div>
   <div class="status-badge">
     <span class="dot" id="syncDot"></span>
@@ -150,14 +229,101 @@ HTML
 </header>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('calendar', this)">Lịch làm việc - Trực lễ</button>
+  <button class="tab-btn active" onclick="switchTab('reports', this)">Báo cáo công tác</button>
+  <button class="tab-btn" onclick="switchTab('calendar', this)">Lịch làm việc - Trực lễ</button>
   <button class="tab-btn" onclick="switchTab('summary', this)">Tổng hợp năm</button>
   <button class="tab-btn" onclick="switchTab('members', this)">Thành viên</button>
 </div>
 
 <div class="container">
-  <!-- TAB 1: LỊCH THÁNG & DANH SÁCH -->
-  <div id="tab-calendar">
+  <!-- TAB 1: BÁO CÁO CÔNG TÁC (GIỐNG GIAO DIỆN HÌNH MẪU) -->
+  <div id="tab-reports">
+    <div class="kpi-grid">
+      <div class="kpi-card" onclick="resetStatusFilter()">
+        <div class="kpi-num" id="kpiTotal">0</div>
+        <div class="kpi-sub">Công tác năm <span class="kpi-year">2026</span> ›</div>
+      </div>
+      <div class="kpi-card green" onclick="quickStatusFilter('Hoàn thành')">
+        <div class="kpi-num" id="kpiDone">0</div>
+        <div class="kpi-sub">Hoàn thành ›</div>
+      </div>
+      <div class="kpi-card blue" onclick="quickStatusFilter('Đang triển khai')">
+        <div class="kpi-num" id="kpiDoing">0</div>
+        <div class="kpi-sub">Đang triển khai ›</div>
+      </div>
+      <div class="kpi-card amber" onclick="quickStatusFilter('Chưa triển khai')">
+        <div class="kpi-num" id="kpiTodo">0</div>
+        <div class="kpi-sub">Chưa triển khai ›</div>
+      </div>
+      <div class="kpi-card red" onclick="quickStatusFilter('Quá hạn')">
+        <div class="kpi-num" id="kpiOverdue">0</div>
+        <div class="kpi-sub">Quá hạn ›</div>
+      </div>
+      <div class="kpi-card slate" onclick="resetStatusFilter()">
+        <div class="kpi-num" id="kpiAvg">0%</div>
+        <div class="kpi-sub">Tiến độ bình quân ›</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar">
+        <select id="fltYear" onchange="renderReports()">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2027">2027</option>
+        </select>
+        <select id="fltMember" onchange="renderReports()">
+          <option value="">Tất cả thành viên</option>
+        </select>
+        <select id="fltStatus" onchange="renderReports()">
+          <option value="">Tất cả trạng thái</option>
+          <option value="Chưa triển khai">Chưa triển khai</option>
+          <option value="Đang triển khai">Đang triển khai</option>
+          <option value="Hoàn thành">Hoàn thành</option>
+          <option value="Quá hạn">Quá hạn</option>
+          <option value="Tạm dừng/Hủy">Tạm dừng/Hủy</option>
+        </select>
+        <select id="fltField" onchange="renderReports()">
+          <option value="">Tất cả lĩnh vực</option>
+          <option value="I. Công tác trọng tâm">I. Công tác trọng tâm</option>
+          <option value="II. Công tác SCL, SXL">II. Công tác SCL, SXL</option>
+          <option value="III. Công tác Thi nâng-giữ bậc">III. Công tác Thi nâng-giữ bậc</option>
+          <option value="IV. Công tác KHCN-Sáng kiến-Sáng tạo">IV. Công tác KHCN-Sáng kiến-Sáng tạo</option>
+          <option value="V. Công tác Chuyên gia nội bộ">V. Công tác Chuyên gia nội bộ</option>
+          <option value="VI. Công tác khác (Báo cáo, Tờ trình, ...)">VI. Công tác khác (Báo cáo, Tờ trình, ...)</option>
+        </select>
+        <input type="text" id="fltSearch" oninput="renderReports()" placeholder="Tìm kiếm..." style="min-width:170px;">
+
+        <div class="no-print" style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="exportTasksExcel()">Xuất Excel</button>
+          <button class="btn" onclick="window.print()">In</button>
+          <button class="btn btn-primary" onclick="openTaskModal()">+ Thêm công tác</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">TT</th>
+              <th style="min-width:250px;">Công tác thực hiện trong Tuần</th>
+              <th style="width:130px;">Chủ trì / Phối hợp</th>
+              <th style="width:105px;">Thời hạn</th>
+              <th style="width:100px;">Tiến độ</th>
+              <th style="width:120px;">Trạng thái</th>
+              <th style="min-width:240px;">Tình hình triển khai gần nhất</th>
+              <th style="min-width:140px;">Kết quả</th>
+              <th class="no-print" style="width:145px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="tasksBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: LỊCH LÀM VIỆC - TRỰC LỄ -->
+  <div id="tab-calendar" class="hidden">
     <div class="card">
       <div class="toolbar">
         <div style="display:flex; align-items:center; gap:8px;">
@@ -166,7 +332,7 @@ HTML
           <button class="btn" onclick="changeMonth(1)">▶</button>
           <button class="btn" onclick="goToday()">Tháng này</button>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div class="no-print" style="display:flex; gap:8px;">
           <button class="btn" onclick="exportExcel()">Xuất Excel</button>
           <button class="btn btn-primary" onclick="openModal()">+ Thêm lịch</button>
         </div>
@@ -198,7 +364,7 @@ HTML
               <th>Loại</th>
               <th>Địa điểm</th>
               <th>Nội dung / Ghi chú</th>
-              <th>Thao tác</th>
+              <th class="no-print">Thao tác</th>
             </tr>
           </thead>
           <tbody id="detailBody"></tbody>
@@ -207,7 +373,7 @@ HTML
     </div>
   </div>
 
-  <!-- TAB 2: TỔNG HỢP NĂM -->
+  <!-- TAB 3: TỔNG HỢP NĂM -->
   <div id="tab-summary" class="hidden">
     <div class="card">
       <div class="toolbar">
@@ -231,7 +397,7 @@ HTML
     </div>
   </div>
 
-  <!-- TAB 3: QUẢN LÝ THÀNH VIÊN -->
+  <!-- TAB 4: THÀNH VIÊN -->
   <div id="tab-members" class="hidden">
     <div class="card" style="max-width:600px;">
       <h3 style="margin-top:0;">Danh sách thành viên</h3>
@@ -291,17 +457,146 @@ HTML
   </div>
 </div>
 
+<!-- MODAL THÊM / SỬA CÔNG TÁC BÁO CÁO -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <h3 id="taskModalTitle">Thêm công tác báo cáo</h3>
+    <input type="hidden" id="tEditId">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Năm</label>
+        <select id="tYear">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Lĩnh vực</label>
+        <select id="tField">
+          <option value="I. Công tác trọng tâm">I. Công tác trọng tâm</option>
+          <option value="II. Công tác SCL, SXL">II. Công tác SCL, SXL</option>
+          <option value="III. Công tác Thi nâng-giữ bậc">III. Công tác Thi nâng-giữ bậc</option>
+          <option value="IV. Công tác KHCN-Sáng kiến-Sáng tạo">IV. Công tác KHCN-Sáng kiến-Sáng tạo</option>
+          <option value="V. Công tác Chuyên gia nội bộ">V. Công tác Chuyên gia nội bộ</option>
+          <option value="VI. Công tác khác (Báo cáo, Tờ trình, ...)">VI. Công tác khác (Báo cáo, Tờ trình, ...)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tên đầu việc công tác</label>
+      <input type="text" id="tTitle" placeholder="Nhập nội dung công tác...">
+    </div>
+    <div class="form-group">
+      <label>Mô tả chi tiết / Ghi chú (tùy chọn)</label>
+      <textarea id="tDesc" rows="2"></textarea>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Chủ trì / Phối hợp</label>
+        <input type="text" id="tOwner" placeholder="VD: Phan Ngọc Hải, Lê Văn Tiến">
+      </div>
+      <div class="form-group">
+        <label>Thời hạn</label>
+        <input type="text" id="tDeadline" placeholder="VD: 15/12/2026 hoặc Hàng tuần">
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Tiến độ (%)</label>
+        <input type="number" id="tProgress" min="0" max="100" value="0">
+      </div>
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select id="tStatus">
+          <option value="Chưa triển khai">Chưa triển khai</option>
+          <option value="Đang triển khai">Đang triển khai</option>
+          <option value="Hoàn thành">Hoàn thành</option>
+          <option value="Quá hạn">Quá hạn</option>
+          <option value="Tạm dừng/Hủy">Tạm dừng/Hủy</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tình hình triển khai gần nhất</label>
+      <textarea id="tUpdate" rows="3" placeholder="Ghi nhận mốc thời gian và nội dung đã thực hiện..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Kết quả</label>
+      <textarea id="tResult" rows="2" placeholder="Số văn bản, tờ trình, kết quả đạt được..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeTaskModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveTask()">Lưu công tác</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CẬP NHẬT NHANH TIẾN ĐỘ / TÌNH HÌNH -->
+<div class="modal-backdrop" id="quickUpdateModal">
+  <div class="modal">
+    <h3>Cập nhật tiến độ & tình hình triển khai</h3>
+    <input type="hidden" id="qTaskId">
+    <div class="form-group">
+      <label>Công tác</label>
+      <div id="qTaskTitle" style="font-weight:600; color:#1e3a8a;"></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Tiến độ (%)</label>
+        <input type="number" id="qProgress" min="0" max="100">
+      </div>
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select id="qStatus">
+          <option value="Chưa triển khai">Chưa triển khai</option>
+          <option value="Đang triển khai">Đang triển khai</option>
+          <option value="Hoàn thành">Hoàn thành</option>
+          <option value="Quá hạn">Quá hạn</option>
+          <option value="Tạm dừng/Hủy">Tạm dừng/Hủy</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tình hình triển khai gần nhất</label>
+      <textarea id="qUpdate" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Kết quả</label>
+      <textarea id="qResult" rows="2"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeQuickUpdateModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveQuickUpdate()">Cập nhật</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  // =========================================================================
-  // DÁN LINK FIREBASE REALTIME DATABASE CỦA BẠN VÀO DÒNG DƯỚI ĐÂY:
-  const FIREBASE_URL = "https://YOUR-PROJECT-ID.firebaseio.com";
-  // =========================================================================
+  const FIREBASE_URL = "https://qlcv-4cc08-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+  const FIELDS_ORDER = [
+    "I. Công tác trọng tâm",
+    "II. Công tác SCL, SXL",
+    "III. Công tác Thi nâng-giữ bậc",
+    "IV. Công tác KHCN-Sáng kiến-Sáng tạo",
+    "V. Công tác Chuyên gia nội bộ",
+    "VI. Công tác khác (Báo cáo, Tờ trình, ...)"
+  ];
 
   let currentYear = new Date().getFullYear();
-  let currentMonth = new Date().getMonth(); // 0-11
+  let currentMonth = new Date().getMonth();
   let appData = {
-    members: ["Phan Ngọc Hải", "Nguyễn Văn A", "Trần Văn B"],
-    schedules: []
+    members: [
+      "Hoàng Ngọc Nam",
+      "Lê Văn Tiến",
+      "Phan Ngọc Hải",
+      "Lê Văn Thức",
+      "Nguyễn Văn Duẩn",
+      "Phan Việt Sơn"
+    ],
+    schedules: [],
+    tasks: []
   };
 
   const TYPE_LABELS = {
@@ -312,21 +607,14 @@ HTML
     P: "Nghỉ phép"
   };
 
-  // --- ĐỒNG BỘ DỮ LIỆU ĐÁM MÂY ---
   async function loadCloudData() {
-    if (FIREBASE_URL.includes("YOUR-PROJECT-ID")) {
-      const local = localStorage.getItem("haipn_qlcv_backup");
-      if (local) appData = JSON.parse(local);
-      setStatus(false, "Chế độ Local (Chưa gắn link Firebase)");
-      renderAll();
-      return;
-    }
     try {
       const res = await fetch(`${FIREBASE_URL}/qlcvData.json`);
       const data = await res.json();
       if (data) {
         appData.members = data.members || appData.members;
         appData.schedules = data.schedules || [];
+        appData.tasks = data.tasks || [];
       }
       setStatus(true, "Đã kết nối dữ liệu chung");
     } catch (e) {
@@ -338,7 +626,6 @@ HTML
   async function syncCloudData() {
     localStorage.setItem("haipn_qlcv_backup", JSON.stringify(appData));
     renderAll();
-    if (FIREBASE_URL.includes("YOUR-PROJECT-ID")) return;
     try {
       setStatus(true, "Đang lưu...");
       await fetch(`${FIREBASE_URL}/qlcvData.json`, {
@@ -357,16 +644,263 @@ HTML
     document.getElementById("syncDot").className = online ? "dot" : "dot offline";
   }
 
-  // --- ĐIỀU HƯỚNG & GIAO DIỆN ---
   function switchTab(tab, btn) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    ["calendar", "summary", "members"].forEach(id => {
+    ["reports", "calendar", "summary", "members"].forEach(id => {
       document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
     });
     renderAll();
   }
 
+  function renderAll() {
+    populateMemberFilter();
+    renderReports();
+    document.getElementById("monthLabel").textContent = `Tháng ${currentMonth + 1} / ${currentYear}`;
+    document.getElementById("sumYear").textContent = currentYear;
+    renderGrid();
+    renderDetailTable();
+    renderSummary();
+    renderMembers();
+  }
+
+  function populateMemberFilter() {
+    const sel = document.getElementById("fltMember");
+    const curVal = sel.value;
+    sel.innerHTML = `<option value="">Tất cả thành viên</option>` +
+      appData.members.map(m => `<option value="${m}">${m}</option>`).join("");
+    sel.value = curVal;
+  }
+
+  // --- BÁO CÁO CÔNG TÁC ---
+  function quickStatusFilter(st) {
+    document.getElementById("fltStatus").value = st;
+    renderReports();
+  }
+
+  function resetStatusFilter() {
+    document.getElementById("fltStatus").value = "";
+    renderReports();
+  }
+
+  function getFilteredTasks() {
+    const yr = document.getElementById("fltYear").value;
+    const mem = document.getElementById("fltMember").value.trim().toLowerCase();
+    const st = document.getElementById("fltStatus").value;
+    const fld = document.getElementById("fltField").value;
+    const kw = document.getElementById("fltSearch").value.trim().toLowerCase();
+
+    return (appData.tasks || []).filter(t => {
+      if (yr && String(t.year || 2026) !== yr) return false;
+      if (mem && !(t.owner || "").toLowerCase().includes(mem)) return false;
+      if (st && t.status !== st) return false;
+      if (fld && t.field !== fld) return false;
+      if (kw) {
+        const hay = `${t.title || ""} ${t.desc || ""} ${t.owner || ""} ${t.update || ""} ${t.result || ""}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderReports() {
+    const yr = document.getElementById("fltYear").value || "2026";
+    document.querySelectorAll(".kpi-year").forEach(el => el.textContent = yr);
+
+    const yearTasks = (appData.tasks || []).filter(t => String(t.year || 2026) === yr);
+    const doneCount = yearTasks.filter(t => t.status === "Hoàn thành").length;
+    const doingCount = yearTasks.filter(t => t.status === "Đang triển khai").length;
+    const todoCount = yearTasks.filter(t => t.status === "Chưa triển khai").length;
+    const overdueCount = yearTasks.filter(t => t.status === "Quá hạn").length;
+    const avgProg = yearTasks.length
+      ? Math.round(yearTasks.reduce((s, t) => s + (Number(t.progress) || 0), 0) / yearTasks.length)
+      : 0;
+
+    document.getElementById("kpiTotal").textContent = yearTasks.length;
+    document.getElementById("kpiDone").textContent = doneCount;
+    document.getElementById("kpiDoing").textContent = doingCount;
+    document.getElementById("kpiTodo").textContent = todoCount;
+    document.getElementById("kpiOverdue").textContent = overdueCount;
+    document.getElementById("kpiAvg").textContent = avgProg + "%";
+
+    const filtered = getFilteredTasks();
+    if (!filtered.length) {
+      document.getElementById("tasksBody").innerHTML =
+        `<tr><td colspan="9" style="color:#9ca3af; padding:18px;">Chưa có công tác nào phù hợp bộ lọc</td></tr>`;
+      return;
+    }
+
+    const groups = {};
+    filtered.forEach(t => {
+      const f = t.field || "VI. Công tác khác (Báo cáo, Tờ trình, ...)";
+      if (!groups[f]) groups[f] = [];
+      groups[f].push(t);
+    });
+
+    const allGroupKeys = [...FIELDS_ORDER, ...Object.keys(groups).filter(k => !FIELDS_ORDER.includes(k))];
+    let stt = 1;
+    let html = "";
+
+    allGroupKeys.forEach(gName => {
+      const items = groups[gName];
+      if (!items || !items.length) return;
+      html += `<tr class="group-row"><td colspan="9">${gName} (${items.length} công tác)</td></tr>`;
+      items.forEach(t => {
+        const prog = Math.min(100, Math.max(0, Number(t.progress) || 0));
+        const badgeClass =
+          t.status === "Hoàn thành" ? "st-done" :
+          t.status === "Đang triển khai" ? "st-doing" :
+          t.status === "Quá hạn" ? "st-overdue" :
+          t.status === "Tạm dừng/Hủy" ? "st-cancel" : "st-todo";
+
+        html += `<tr>
+          <td>${stt++}</td>
+          <td>
+            <span class="task-title">${t.title || ""}</span>
+            ${t.desc ? `<div class="task-desc">${t.desc}</div>` : ""}
+          </td>
+          <td class="multi-line-cell">${t.owner || "-"}</td>
+          <td>${t.deadline || "-"}</td>
+          <td>
+            <div class="progress-box">
+              <div style="font-size:12px; font-weight:600;">${prog}%</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${prog}%;"></div></div>
+            </div>
+          </td>
+          <td><span class="badge ${badgeClass}">${t.status || "Chưa triển khai"}</span></td>
+          <td class="multi-line-cell">${t.update || "—"}</td>
+          <td class="multi-line-cell">${t.result || "—"}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button class="btn btn-sm btn-outline-primary" onclick="openQuickUpdate('${t.id}')">Cập nhật</button>
+            <button class="btn btn-sm" onclick="openTaskModal('${t.id}')">Sửa</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">Xóa</button>
+          </td>
+        </tr>`;
+      });
+    });
+
+    document.getElementById("tasksBody").innerHTML = html;
+  }
+
+  function openTaskModal(id = "") {
+    document.getElementById("tEditId").value = id;
+    if (id) {
+      const t = appData.tasks.find(x => x.id === id);
+      document.getElementById("taskModalTitle").textContent = "Sửa công tác báo cáo";
+      document.getElementById("tYear").value = t.year || 2026;
+      document.getElementById("tField").value = t.field || FIELDS_ORDER[5];
+      document.getElementById("tTitle").value = t.title || "";
+      document.getElementById("tDesc").value = t.desc || "";
+      document.getElementById("tOwner").value = t.owner || "";
+      document.getElementById("tDeadline").value = t.deadline || "";
+      document.getElementById("tProgress").value = t.progress || 0;
+      document.getElementById("tStatus").value = t.status || "Chưa triển khai";
+      document.getElementById("tUpdate").value = t.update || "";
+      document.getElementById("tResult").value = t.result || "";
+    } else {
+      document.getElementById("taskModalTitle").textContent = "Thêm công tác báo cáo";
+      document.getElementById("tYear").value = document.getElementById("fltYear").value || "2026";
+      document.getElementById("tField").value = document.getElementById("fltField").value || FIELDS_ORDER[1];
+      document.getElementById("tTitle").value = "";
+      document.getElementById("tDesc").value = "";
+      document.getElementById("tOwner").value = appData.members[2] || "";
+      document.getElementById("tDeadline").value = "";
+      document.getElementById("tProgress").value = 0;
+      document.getElementById("tStatus").value = "Chưa triển khai";
+      document.getElementById("tUpdate").value = "";
+      document.getElementById("tResult").value = "";
+    }
+    document.getElementById("taskModal").classList.add("open");
+  }
+
+  function closeTaskModal() {
+    document.getElementById("taskModal").classList.remove("open");
+  }
+
+  function saveTask() {
+    const title = document.getElementById("tTitle").value.trim();
+    if (!title) {
+      alert("Vui lòng nhập tên đầu việc công tác!");
+      return;
+    }
+    const id = document.getElementById("tEditId").value;
+    const item = {
+      id: id || "task_" + Date.now(),
+      year: Number(document.getElementById("tYear").value) || 2026,
+      field: document.getElementById("tField").value,
+      title,
+      desc: document.getElementById("tDesc").value.trim(),
+      owner: document.getElementById("tOwner").value.trim(),
+      deadline: document.getElementById("tDeadline").value.trim(),
+      progress: Number(document.getElementById("tProgress").value) || 0,
+      status: document.getElementById("tStatus").value,
+      update: document.getElementById("tUpdate").value.trim(),
+      result: document.getElementById("tResult").value.trim()
+    };
+    if (id) {
+      const idx = appData.tasks.findIndex(x => x.id === id);
+      appData.tasks[idx] = item;
+    } else {
+      appData.tasks.push(item);
+    }
+    closeTaskModal();
+    syncCloudData();
+  }
+
+  function openQuickUpdate(id) {
+    const t = appData.tasks.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById("qTaskId").value = id;
+    document.getElementById("qTaskTitle").textContent = t.title;
+    document.getElementById("qProgress").value = t.progress || 0;
+    document.getElementById("qStatus").value = t.status || "Đang triển khai";
+    document.getElementById("qUpdate").value = t.update || "";
+    document.getElementById("qResult").value = t.result || "";
+    document.getElementById("quickUpdateModal").classList.add("open");
+  }
+
+  function closeQuickUpdateModal() {
+    document.getElementById("quickUpdateModal").classList.remove("open");
+  }
+
+  function saveQuickUpdate() {
+    const id = document.getElementById("qTaskId").value;
+    const idx = appData.tasks.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    appData.tasks[idx].progress = Number(document.getElementById("qProgress").value) || 0;
+    appData.tasks[idx].status = document.getElementById("qStatus").value;
+    appData.tasks[idx].update = document.getElementById("qUpdate").value.trim();
+    appData.tasks[idx].result = document.getElementById("qResult").value.trim();
+    closeQuickUpdateModal();
+    syncCloudData();
+  }
+
+  function deleteTask(id) {
+    if (!confirm("Xóa công tác này khỏi báo cáo?")) return;
+    appData.tasks = appData.tasks.filter(x => x.id !== id);
+    syncCloudData();
+  }
+
+  function exportTasksExcel() {
+    const rows = getFilteredTasks().map((t, i) => ({
+      "TT": i + 1,
+      "Năm": t.year || 2026,
+      "Lĩnh vực": t.field,
+      "Công tác": t.title,
+      "Chủ trì / Phối hợp": t.owner,
+      "Thời hạn": t.deadline,
+      "Tiến độ (%)": t.progress || 0,
+      "Trạng thái": t.status,
+      "Tình hình triển khai gần nhất": t.update,
+      "Kết quả": t.result
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "BaoCaoCongTac");
+    XLSX.writeFile(wb, `Bao_Cao_Cong_Tac_${document.getElementById("fltYear").value || 2026}.xlsx`);
+  }
+
+  // --- LỊCH LÀM VIỆC - TRỰC LỄ ---
   function changeMonth(delta) {
     currentMonth += delta;
     if (currentMonth < 0) { currentMonth = 11; currentYear--; }
@@ -379,16 +913,6 @@ HTML
     currentYear = now.getFullYear();
     currentMonth = now.getMonth();
     renderAll();
-  }
-
-  // --- RENDER BẢNG LỊCH THÁNG ---
-  function renderAll() {
-    document.getElementById("monthLabel").textContent = `Tháng ${currentMonth + 1} / ${currentYear}`;
-    document.getElementById("sumYear").textContent = currentYear;
-    renderGrid();
-    renderDetailTable();
-    renderSummary();
-    renderMembers();
   }
 
   function renderGrid() {
@@ -435,9 +959,9 @@ HTML
         <td><span class="code-${s.type}" style="padding:2px 8px; border-radius:4px; font-size:12px;">${TYPE_LABELS[s.type]}</span></td>
         <td>${s.location || "-"}</td>
         <td style="text-align:left;">${s.note || "-"}</td>
-        <td>
-          <button class="btn" onclick="openModal('${s.id}')">Sửa</button>
-          <button class="btn btn-danger" onclick="deleteSchedule('${s.id}')">Xóa</button>
+        <td class="no-print">
+          <button class="btn btn-sm" onclick="openModal('${s.id}')">Sửa</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteSchedule('${s.id}')">Xóa</button>
         </td>
       </tr>`;
     }).join("") || `<tr><td colspan="8" style="color:#9ca3af; padding:16px;">Chưa có lịch nào trong tháng này</td></tr>`;
@@ -472,12 +996,11 @@ HTML
       <tr>
         <td>${i + 1}</td>
         <td style="text-align:left;">${m}</td>
-        <td><button class="btn btn-danger" onclick="removeMember(${i})">Xóa</button></td>
+        <td><button class="btn btn-sm btn-danger" onclick="removeMember(${i})">Xóa</button></td>
       </tr>
     `).join("");
   }
 
-  // --- THAO TÁC MODAL & DỮ LIỆU ---
   function cellClick(member, dateStr, id) {
     if (id) {
       openModal(id);
