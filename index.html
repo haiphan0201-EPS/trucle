@@ -1,0 +1,595 @@
+HTML
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Công tác & Trực lễ - HaiPN EPS</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #103a9c;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f294a, #1e429f);
+      color: white;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header small { opacity: 0.85; display: block; margin-top: 2px; }
+    .status-badge {
+      background: rgba(255,255,255,0.15);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.offline { background: #f87171; }
+
+    /* Tabs */
+    .tabs {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 12px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-weight: 600;
+      color: #6b7280;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Container & Card */
+    .container { max-width: 1300px; margin: 20px auto; padding: 0 15px; }
+    .card {
+      background: var(--card);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: white;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn:hover { background: #f9fafb; }
+    .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { color: #dc2626; border-color: #fecaca; }
+
+    /* Calendar Grid Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    th, td { border: 1px solid var(--border); padding: 6px 4px; text-align: center; }
+    th { background: #f8fafc; font-weight: 600; font-size: 12px; }
+    td.name-col { text-align: left; padding-left: 10px; font-weight: 500; min-width: 160px; position: sticky; left: 0; background: white; z-index: 1; }
+    th.name-col { position: sticky; left: 0; z-index: 2; }
+    .weekend { background: #fef2f2; color: #b91c1c; }
+    .day-cell { cursor: pointer; min-width: 30px; height: 32px; font-weight: 700; font-size: 11px; }
+    .day-cell:hover { outline: 2px solid var(--primary); }
+
+    /* Mã màu trạng thái */
+    .code-CT { background: #dc2626; color: white; } /* Công tác */
+    .code-TL { background: #ea580c; color: white; } /* Trực lễ */
+    .code-TR { background: #16a34a; color: white; } /* Trực thường */
+    .code-P  { background: #6b7280; color: white; } /* Nghỉ phép */
+    .code-H  { background: #7c3aed; color: white; } /* Họp / Đào tạo */
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: white; width: 95%; max-width: 460px; border-radius: 10px;
+      padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin-top: 0; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Quản lý Công tác & Trực lễ</h1>
+    <small>Đơn vị: HaiPN - EPS | Lưu trữ đám mây</small>
+  </div>
+  <div class="status-badge">
+    <span class="dot" id="syncDot"></span>
+    <span id="syncStatus">Đang kết nối dữ liệu chung...</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('calendar', this)">Lịch làm việc - Trực lễ</button>
+  <button class="tab-btn" onclick="switchTab('summary', this)">Tổng hợp năm</button>
+  <button class="tab-btn" onclick="switchTab('members', this)">Thành viên</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1: LỊCH THÁNG & DANH SÁCH -->
+  <div id="tab-calendar">
+    <div class="card">
+      <div class="toolbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn" onclick="changeMonth(-1)">◀</button>
+          <strong id="monthLabel" style="min-width:130px; text-align:center;">Tháng 12 / 2026</strong>
+          <button class="btn" onclick="changeMonth(1)">▶</button>
+          <button class="btn" onclick="goToday()">Tháng này</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="exportExcel()">Xuất Excel</button>
+          <button class="btn btn-primary" onclick="openModal()">+ Thêm lịch</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="gridTable"></table>
+      </div>
+
+      <div class="legend">
+        <span><i class="code-CT"></i> <b>CT</b> = Đi công tác</span>
+        <span><i class="code-TL"></i> <b>TL</b> = Trực lễ / Tết</span>
+        <span><i class="code-TR"></i> <b>TR</b> = Trực ca / Trực tuần</span>
+        <span><i class="code-H"></i> <b>H</b> = Họp / Đào tạo</span>
+        <span><i class="code-P"></i> <b>P</b> = Nghỉ phép / Nghỉ bù</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Chi tiết lịch trong tháng</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>TT</th>
+              <th>Thời gian</th>
+              <th>Số ngày</th>
+              <th>Thành viên</th>
+              <th>Loại</th>
+              <th>Địa điểm</th>
+              <th>Nội dung / Ghi chú</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TỔNG HỢP NĂM -->
+  <div id="tab-summary" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <h3 style="margin:0;">Tổng hợp số ngày công tác & trực trong năm <span id="sumYear"></span></h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Họ và tên</th>
+              <th>Đi công tác (CT)</th>
+              <th>Trực lễ (TL)</th>
+              <th>Trực thường (TR)</th>
+              <th>Họp / Đào tạo (H)</th>
+              <th>Nghỉ phép (P)</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: QUẢN LÝ THÀNH VIÊN -->
+  <div id="tab-members" class="hidden">
+    <div class="card" style="max-width:600px;">
+      <h3 style="margin-top:0;">Danh sách thành viên</h3>
+      <div style="display:flex; gap:8px; margin-bottom:15px;">
+        <input type="text" id="newMemberName" placeholder="Nhập họ và tên thành viên mới..." style="flex:1; padding:8px; border:1px solid #d1d5db; border-radius:6px;">
+        <button class="btn btn-primary" onclick="addMember()">+ Thêm</button>
+      </div>
+      <table style="min-width:100%;">
+        <thead><tr><th>TT</th><th>Họ và tên</th><th>Xóa</th></tr></thead>
+        <tbody id="memberBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL THÊM / SỬA LỊCH -->
+<div class="modal-backdrop" id="scheduleModal">
+  <div class="modal">
+    <h3 id="modalTitle">Thêm lịch công tác / trực lễ</h3>
+    <input type="hidden" id="editId">
+    <div class="form-group">
+      <label>Thành viên</label>
+      <select id="fMember"></select>
+    </div>
+    <div class="form-group">
+      <label>Loại lịch</label>
+      <select id="fType">
+        <option value="CT">CT - Đi công tác</option>
+        <option value="TL">TL - Trực lễ / Tết</option>
+        <option value="TR">TR - Trực ca / Trực tuần</option>
+        <option value="H">H - Họp / Đào tạo</option>
+        <option value="P">P - Nghỉ phép / Nghỉ bù</option>
+      </select>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Từ ngày</label>
+        <input type="date" id="fStart">
+      </div>
+      <div class="form-group">
+        <label>Đến ngày</label>
+        <input type="date" id="fEnd">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Địa điểm</label>
+      <input type="text" id="fLocation" placeholder="VD: NMNĐ Vĩnh Tân 4, Văn phòng...">
+    </div>
+    <div class="form-group">
+      <label>Nội dung công việc</label>
+      <textarea id="fNote" rows="2" placeholder="VD: Trực lễ 30/4 - 1/5, Hỗ trợ trung tu..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveSchedule()">Lưu dữ liệu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // DÁN LINK FIREBASE REALTIME DATABASE CỦA BẠN VÀO DÒNG DƯỚI ĐÂY:
+  const FIREBASE_URL = "https://YOUR-PROJECT-ID.firebaseio.com";
+  // =========================================================================
+
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth(); // 0-11
+  let appData = {
+    members: ["Phan Ngọc Hải", "Nguyễn Văn A", "Trần Văn B"],
+    schedules: []
+  };
+
+  const TYPE_LABELS = {
+    CT: "Đi công tác",
+    TL: "Trực lễ",
+    TR: "Trực thường",
+    H: "Họp / Đào tạo",
+    P: "Nghỉ phép"
+  };
+
+  // --- ĐỒNG BỘ DỮ LIỆU ĐÁM MÂY ---
+  async function loadCloudData() {
+    if (FIREBASE_URL.includes("YOUR-PROJECT-ID")) {
+      const local = localStorage.getItem("haipn_qlcv_backup");
+      if (local) appData = JSON.parse(local);
+      setStatus(false, "Chế độ Local (Chưa gắn link Firebase)");
+      renderAll();
+      return;
+    }
+    try {
+      const res = await fetch(`${FIREBASE_URL}/qlcvData.json`);
+      const data = await res.json();
+      if (data) {
+        appData.members = data.members || appData.members;
+        appData.schedules = data.schedules || [];
+      }
+      setStatus(true, "Đã kết nối dữ liệu chung");
+    } catch (e) {
+      setStatus(false, "Lỗi kết nối đám mây");
+    }
+    renderAll();
+  }
+
+  async function syncCloudData() {
+    localStorage.setItem("haipn_qlcv_backup", JSON.stringify(appData));
+    renderAll();
+    if (FIREBASE_URL.includes("YOUR-PROJECT-ID")) return;
+    try {
+      setStatus(true, "Đang lưu...");
+      await fetch(`${FIREBASE_URL}/qlcvData.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(appData)
+      });
+      setStatus(true, "Đã lưu lên đám mây");
+    } catch (e) {
+      setStatus(false, "Lưu đám mây thất bại");
+    }
+  }
+
+  function setStatus(online, text) {
+    document.getElementById("syncStatus").textContent = text;
+    document.getElementById("syncDot").className = online ? "dot" : "dot offline";
+  }
+
+  // --- ĐIỀU HƯỚNG & GIAO DIỆN ---
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["calendar", "summary", "members"].forEach(id => {
+      document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+    });
+    renderAll();
+  }
+
+  function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderAll();
+  }
+
+  function goToday() {
+    const now = new Date();
+    currentYear = now.getFullYear();
+    currentMonth = now.getMonth();
+    renderAll();
+  }
+
+  // --- RENDER BẢNG LỊCH THÁNG ---
+  function renderAll() {
+    document.getElementById("monthLabel").textContent = `Tháng ${currentMonth + 1} / ${currentYear}`;
+    document.getElementById("sumYear").textContent = currentYear;
+    renderGrid();
+    renderDetailTable();
+    renderSummary();
+    renderMembers();
+  }
+
+  function renderGrid() {
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const dayNames = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+    let html = "<thead><tr><th class='name-col'>Thành viên</th>";
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(currentYear, currentMonth, d);
+      const dow = dateObj.getDay();
+      const isWE = (dow === 0 || dow === 6) ? "weekend" : "";
+      html += `<th class="${isWE}">${d}<br>${dayNames[dow]}</th>`;
+    }
+    html += "</tr></thead><tbody>";
+
+    appData.members.forEach(member => {
+      html += `<tr><td class="name-col">${member}</td>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = formatDateISO(currentYear, currentMonth + 1, d);
+        const found = appData.schedules.find(s => s.member === member && dateStr >= s.start && dateStr <= s.end);
+        const code = found ? found.type : "";
+        const cls = code ? `code-${code}` : "";
+        const title = found ? `${TYPE_LABELS[code]}: ${found.location || ""} - ${found.note || ""}` : "Bấm để thêm";
+        html += `<td class="day-cell ${cls}" title="${title}" onclick="cellClick('${member}', '${dateStr}', '${found ? found.id : ""}')">${code}</td>`;
+      }
+      html += "</tr>";
+    });
+    html += "</tbody>";
+    document.getElementById("gridTable").innerHTML = html;
+  }
+
+  function renderDetailTable() {
+    const mStart = formatDateISO(currentYear, currentMonth + 1, 1);
+    const mEnd = formatDateISO(currentYear, currentMonth + 1, new Date(currentYear, currentMonth + 1, 0).getDate());
+    const list = appData.schedules.filter(s => s.end >= mStart && s.start <= mEnd);
+
+    document.getElementById("detailBody").innerHTML = list.map((s, idx) => {
+      const days = Math.round((new Date(s.end) - new Date(s.start)) / 86400000) + 1;
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td>${formatVN(s.start)} → ${formatVN(s.end)}</td>
+        <td>${days}</td>
+        <td><b>${s.member}</b></td>
+        <td><span class="code-${s.type}" style="padding:2px 8px; border-radius:4px; font-size:12px;">${TYPE_LABELS[s.type]}</span></td>
+        <td>${s.location || "-"}</td>
+        <td style="text-align:left;">${s.note || "-"}</td>
+        <td>
+          <button class="btn" onclick="openModal('${s.id}')">Sửa</button>
+          <button class="btn btn-danger" onclick="deleteSchedule('${s.id}')">Xóa</button>
+        </td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="8" style="color:#9ca3af; padding:16px;">Chưa có lịch nào trong tháng này</td></tr>`;
+  }
+
+  function renderSummary() {
+    document.getElementById("summaryBody").innerHTML = appData.members.map(m => {
+      const counts = { CT: 0, TL: 0, TR: 0, H: 0, P: 0 };
+      appData.schedules.filter(s => s.member === m).forEach(s => {
+        let cur = new Date(s.start);
+        const end = new Date(s.end);
+        while (cur <= end) {
+          if (cur.getFullYear() === currentYear && counts[s.type] !== undefined) {
+            counts[s.type]++;
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      });
+      return `<tr>
+        <td style="text-align:left; font-weight:600;">${m}</td>
+        <td>${counts.CT || "-"}</td>
+        <td>${counts.TL || "-"}</td>
+        <td>${counts.TR || "-"}</td>
+        <td>${counts.H || "-"}</td>
+        <td>${counts.P || "-"}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderMembers() {
+    document.getElementById("memberBody").innerHTML = appData.members.map((m, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td style="text-align:left;">${m}</td>
+        <td><button class="btn btn-danger" onclick="removeMember(${i})">Xóa</button></td>
+      </tr>
+    `).join("");
+  }
+
+  // --- THAO TÁC MODAL & DỮ LIỆU ---
+  function cellClick(member, dateStr, id) {
+    if (id) {
+      openModal(id);
+    } else {
+      openModal();
+      document.getElementById("fMember").value = member;
+      document.getElementById("fStart").value = dateStr;
+      document.getElementById("fEnd").value = dateStr;
+    }
+  }
+
+  function openModal(id = "") {
+    const select = document.getElementById("fMember");
+    select.innerHTML = appData.members.map(m => `<option value="${m}">${m}</option>`).join("");
+    document.getElementById("editId").value = id;
+
+    if (id) {
+      const item = appData.schedules.find(s => s.id === id);
+      document.getElementById("modalTitle").textContent = "Cập nhật lịch";
+      select.value = item.member;
+      document.getElementById("fType").value = item.type;
+      document.getElementById("fStart").value = item.start;
+      document.getElementById("fEnd").value = item.end;
+      document.getElementById("fLocation").value = item.location || "";
+      document.getElementById("fNote").value = item.note || "";
+    } else {
+      const today = formatDateISO(currentYear, currentMonth + 1, 1);
+      document.getElementById("modalTitle").textContent = "Thêm lịch công tác / trực lễ";
+      document.getElementById("fType").value = "CT";
+      document.getElementById("fStart").value = today;
+      document.getElementById("fEnd").value = today;
+      document.getElementById("fLocation").value = "";
+      document.getElementById("fNote").value = "";
+    }
+    document.getElementById("scheduleModal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("scheduleModal").classList.remove("open");
+  }
+
+  function saveSchedule() {
+    const id = document.getElementById("editId").value;
+    const record = {
+      id: id || "id_" + Date.now(),
+      member: document.getElementById("fMember").value,
+      type: document.getElementById("fType").value,
+      start: document.getElementById("fStart").value,
+      end: document.getElementById("fEnd").value,
+      location: document.getElementById("fLocation").value.trim(),
+      note: document.getElementById("fNote").value.trim()
+    };
+    if (!record.start || !record.end || record.end < record.start) {
+      alert("Vui lòng chọn ngày bắt đầu và kết thúc hợp lệ!");
+      return;
+    }
+    if (id) {
+      const idx = appData.schedules.findIndex(s => s.id === id);
+      appData.schedules[idx] = record;
+    } else {
+      appData.schedules.push(record);
+    }
+    closeModal();
+    syncCloudData();
+  }
+
+  function deleteSchedule(id) {
+    if (!confirm("Xóa lịch này?")) return;
+    appData.schedules = appData.schedules.filter(s => s.id !== id);
+    syncCloudData();
+  }
+
+  function addMember() {
+    const input = document.getElementById("newMemberName");
+    const name = input.value.trim();
+    if (!name) return;
+    appData.members.push(name);
+    input.value = "";
+    syncCloudData();
+  }
+
+  function removeMember(idx) {
+    if (!confirm(`Xóa thành viên ${appData.members[idx]}?`)) return;
+    appData.members.splice(idx, 1);
+    syncCloudData();
+  }
+
+  function exportExcel() {
+    const rows = appData.schedules.map((s, i) => ({
+      "TT": i + 1,
+      "Thành viên": s.member,
+      "Loại": TYPE_LABELS[s.type],
+      "Từ ngày": formatVN(s.start),
+      "Đến ngày": formatVN(s.end),
+      "Địa điểm": s.location,
+      "Nội dung": s.note
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "LichCongTac");
+    XLSX.writeFile(wb, `Lich_Cong_Tac_T${currentMonth + 1}_${currentYear}.xlsx`);
+  }
+
+  function formatDateISO(y, m, d) {
+    return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+  function formatVN(iso) {
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  loadCloudData();
+</script>
+</body>
+</html>
